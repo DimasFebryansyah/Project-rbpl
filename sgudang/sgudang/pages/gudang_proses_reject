@@ -1,0 +1,33 @@
+<?php
+// pages/gudang_proses_reject.php
+require_once 'includes/functions.php';
+
+$id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+$action = $_GET['action'] ?? '';
+
+if ($id == 0) {
+    header("Location: ?page=gudang_laporan_reject&error=ID tidak valid");
+    exit;
+}
+
+if ($action == 'approve') {
+    $result = prosesLaporanReject($id, 'approved');
+    $message = $result ? "Laporan reject berhasil disetujui" : "Gagal menyetujui laporan";
+} elseif ($action == 'process') {
+    $result = prosesLaporanReject($id, 'processed');
+    $message = $result ? "Laporan reject telah diproses" : "Gagal memproses laporan";
+} elseif ($action == 'reject') {
+    $result = prosesLaporanReject($id, 'rejected');
+    $message = $result ? "Laporan reject ditolak" : "Gagal menolak laporan";
+} else {
+    header("Location: ?page=gudang_laporan_reject&error=Aksi tidak valid");
+    exit;
+}
+
+if ($result) {
+    header("Location: ?page=gudang_laporan_reject&success=" . urlencode($message));
+} else {
+    header("Location: ?page=gudang_detail_reject&id=$id&error=" . urlencode($message));
+}
+exit;
+?>
